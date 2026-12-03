@@ -67,7 +67,7 @@ final class ArrayInputTest extends TestCase
         $filterChain    ??= TestHelper::createFilterChain();
         $validatorChain ??= TestHelper::createValidatorChain();
 
-        return new ArrayInput($filterChain, $validatorChain, $name);
+        return new ArrayInput($filterChain, $validatorChain, TestHelper::createValidatorChain(), $name);
     }
 
     /**

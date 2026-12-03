@@ -53,7 +53,7 @@ class Input implements MutableInputInterface
      * @param non-empty-string|int $name
      * @param InputSpecification $options
      */
-    final public function __construct(
+    public function __construct(
         protected FilterChainInterface $filterChain,
         protected ValidatorChainInterface $validatorChain,
         protected string|int $name,
