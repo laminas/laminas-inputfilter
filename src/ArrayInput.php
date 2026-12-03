@@ -160,7 +160,7 @@ class ArrayInput extends Input
      *   input has a fallback value, or when the input is not required. Required inputs fail validation when empty.
      * - Each element of the array is subject to the same empty-value rules as {@link Input::validate()}, i.e.
      *   empty elements are skipped when the input is not required, or allows empty values without
-     *   `continue_if_empty`. As with `Input`, emptiness is determined from the unfiltered element.
+     *   `continue_if_empty`. As with `Input`, emptiness is determined from the filtered element.
      *
      * The fallback value is only used when the value is empty: unlike the deprecated {@link isValid()}, an invalid
      * value does not result in the fallback value being used.

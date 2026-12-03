@@ -150,6 +150,27 @@ final class ArrayInputValidateTest extends TestCase
         }
     }
 
+    public function testElementsThatAreEmptyAfterFilteringAreTreatedAsEmpty(): void
+    {
+        $spec = [
+            'filters' => [
+                ['name' => StringTrim::class],
+            ],
+        ];
+
+        $result = $this->createInput(['required' => true] + $spec)->validate(['Kermit', '   '], []);
+        self::assertFalse($result->valid());
+        self::assertSame(['Kermit', ''], $result->value());
+        $messages = $result->getMessages()->toArray();
+        self::assertSame([1], array_keys($messages));
+        self::assertIsArray($messages[1]);
+        self::assertSame([InputInterface::EMPTY_FAILURE_VALIDATION_KEY], array_keys($messages[1]));
+
+        $result = $this->createInput(['required' => false] + $spec)->validate(['Kermit', '   '], []);
+        self::assertTrue($result->valid());
+        self::assertSame(['Kermit', ''], $result->value());
+    }
+
     public function testEmptyElementFailureMessageIsReplacedByNotEmptyValidator(): void
     {
         $input = $this->createInput([
