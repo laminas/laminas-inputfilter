@@ -76,7 +76,7 @@ final class ArrayInputTest extends TestCase
      */
     public function testDefaultGetValue(): void
     {
-        self::assertSame([], $this->input->getValue());
+        self::assertNull($this->input->getValue());
     }
 
     public function testArrayInputMarkedRequiredWithoutAFallbackFailsValidationForEmptyArrays(): void

@@ -26,9 +26,6 @@ class ArrayInput extends Input
      */
     public const NOT_ARRAY_FAILURE_VALIDATION_KEY = '__arrayInputNotArrayFailure';
 
-    /** @deprecated since 2.30.1 The default value should be null as in parent `Input` */
-    protected mixed $value = [];
-
     /**
      * @param ValidatorChainInterface $arrayValidatorChain A validator chain that is applied to the input value as a
      *                                                     whole, before the elements of the array are validated
@@ -52,18 +49,6 @@ class ArrayInput extends Input
     public function getArrayValidatorChain(): ValidatorChainInterface
     {
         return $this->arrayValidatorChain;
-    }
-
-    /**
-     * @deprecated since 2.30.1 Once the default value is null, this method is no longer required
-     *
-     * @inheritDoc
-     */
-    public function resetValue(): static
-    {
-        $this->value    = [];
-        $this->hasValue = false;
-        return $this;
     }
 
     /**

@@ -466,7 +466,7 @@ final class ArrayInputValidateTest extends TestCase
         /** @psalm-suppress DeprecatedMethod */
         self::assertFalse($input->hasValue());
         /** @psalm-suppress DeprecatedMethod */
-        self::assertSame([], $input->getRawValue());
+        self::assertNull($input->getRawValue());
         // The NotEmpty validator is not injected into the chain
         $chain = $input->getValidatorChain();
         self::assertInstanceOf(ValidatorChain::class, $chain);
