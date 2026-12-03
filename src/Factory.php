@@ -14,6 +14,7 @@ use Laminas\ServiceManager\Exception\ExceptionInterface as AnyPluginManagerExcep
 use Laminas\ServiceManager\Exception\ServiceNotFoundException;
 use Laminas\ServiceManager\ServiceManager;
 use Laminas\Stdlib\ArrayUtils;
+use Laminas\Validator\IsArray;
 use Laminas\Validator\ValidatorChain;
 use Laminas\Validator\ValidatorChainInterface;
 use Laminas\Validator\ValidatorPluginManager;
@@ -206,6 +207,7 @@ final readonly class Factory
             'break_on_failure',
             'filters',
             'validators',
+            'array_validators',
         ];
 
         foreach ($keys as $key) {
@@ -302,12 +304,17 @@ final readonly class Factory
 
             assert(is_array($value));
 
+            // Input types must not be retrieved from the plugin manager below, because inputs cannot be created
+            // without constructor arguments.
+            $isInput = $this->isInputSpecification($value);
+
             // Patch to enable nested, integer indexed input_filter_specs.
             // Check type and name are in spec, and that composed type is
             // an input filter...
             if (
                 (isset($value['type']) && is_string($value['type']))
                 && (isset($value['name']) && is_string($value['name']))
+                && ! $isInput
                 && $this->inputFilterPluginManager->get($value['type']) instanceof InputFilter
             ) {
                 // If $key is an integer, reset it to the specified name.
@@ -405,6 +412,47 @@ final readonly class Factory
             'validatorChain' => $validatorChain,
         ] = $this->buildChainsFromSpecification($spec);
 
-        return new $class($filterChain, $validatorChain, $name, $spec);
+        if ($class === ArrayInput::class) {
+            return new ArrayInput(
+                $filterChain,
+                $validatorChain,
+                $this->buildArrayValidatorChain($spec),
+                $name,
+                $spec,
+            );
+        }
+
+        return $class === FileInput::class
+            ? new FileInput($filterChain, $validatorChain, $name, $spec)
+            : new Input($filterChain, $validatorChain, $name, $spec);
+    }
+
+    /**
+     * Build the validator chain used to validate an array input value as a whole
+     *
+     * When the specification does not provide an `array_validators` key, the chain will contain a single
+     * {@link IsArray} validator.
+     *
+     * @param InputSpecification $spec
+     * @throws InvalidArgumentException
+     */
+    private function buildArrayValidatorChain(array $spec): ValidatorChainInterface
+    {
+        $validators = $spec['array_validators'] ?? [['name' => IsArray::class]];
+
+        if ($validators instanceof ValidatorChainInterface) {
+            return $validators;
+        }
+
+        if (! is_array($validators)) {
+            throw new InvalidArgumentException(sprintf(
+                'The `array_validators` key must be an array or a ValidatorChainInterface. Received: %s',
+                get_debug_type($validators),
+            ));
+        }
+
+        ValidatorChain::validateSpecification($validators);
+
+        return $this->validatorPluginManager->build(ValidatorChain::class, $validators);
     }
 }

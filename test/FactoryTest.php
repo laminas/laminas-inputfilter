@@ -8,10 +8,12 @@ use Laminas\Filter;
 use Laminas\Filter\FilterChain;
 use Laminas\Filter\FilterChainInterface;
 use Laminas\Filter\FilterPluginManager;
+use Laminas\InputFilter\ArrayInput;
 use Laminas\InputFilter\CollectionInputFilter;
 use Laminas\InputFilter\Exception\InvalidArgumentException;
 use Laminas\InputFilter\Exception\RuntimeException;
 use Laminas\InputFilter\Factory;
+use Laminas\InputFilter\FileInput;
 use Laminas\InputFilter\Input;
 use Laminas\InputFilter\InputFilter;
 use Laminas\InputFilter\InputFilterInterface;
@@ -914,6 +916,31 @@ final class FactoryTest extends TestCase
 
         self::assertTrue($inputFilter->has('foo'));
         self::assertFalse($inputFilter->has('bar'));
+    }
+
+    /** @return array<string, array{0: class-string<Input>}> */
+    public static function builtInInputTypes(): array
+    {
+        return [
+            'Input'      => [Input::class],
+            'ArrayInput' => [ArrayInput::class],
+            'FileInput'  => [FileInput::class],
+        ];
+    }
+
+    /** @param class-string<Input> $type */
+    #[DataProvider('builtInInputTypes')]
+    public function testCreateInputFilterWithTypedAndNamedInputSpecifications(string $type): void
+    {
+        $factory     = $this->createDefaultFactory();
+        $inputFilter = $factory->createInputFilter([
+            'foo' => [
+                'type' => $type,
+                'name' => 'foo',
+            ],
+        ]);
+
+        self::assertInstanceOf($type, $inputFilter->get('foo'));
     }
 
     public function testCreateInputFilterUsesConfiguredNameForNestedInputFilters(): void

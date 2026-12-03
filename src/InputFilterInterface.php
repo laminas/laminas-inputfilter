@@ -27,6 +27,7 @@ use NoDiscard;
  *     break_on_failure?: bool,
  *     filters?: FilterChain|iterable<array-key, FilterSpecification|(callable(mixed):mixed)|FilterInterface>,
  *     validators?: ValidatorChain|iterable<array-key, ValidatorSpecification|ValidatorInterface>,
+ *     array_validators?: ValidatorChain|iterable<array-key, ValidatorSpecification|ValidatorInterface>,
  * }
  * @psalm-type InputFilterSpecification = array{
  *     type: class-string<InputFilterInterface>|string,
