@@ -304,12 +304,17 @@ final readonly class Factory
 
             assert(is_array($value));
 
+            // Input types must not be retrieved from the plugin manager below, because inputs cannot be created
+            // without constructor arguments.
+            $isInput = $this->isInputSpecification($value);
+
             // Patch to enable nested, integer indexed input_filter_specs.
             // Check type and name are in spec, and that composed type is
             // an input filter...
             if (
                 (isset($value['type']) && is_string($value['type']))
                 && (isset($value['name']) && is_string($value['name']))
+                && ! $isInput
                 && $this->inputFilterPluginManager->get($value['type']) instanceof InputFilter
             ) {
                 // If $key is an integer, reset it to the specified name.
