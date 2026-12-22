@@ -5,6 +5,7 @@
       <code><![CDATA[getValue]]></code>
       <code><![CDATA[getValue]]></code>
       <code><![CDATA[injectNotEmptyValidator]]></code>
+      <code><![CDATA[prepareNotArrayFailureMessage]]></code>
       <code><![CDATA[prepareRequiredValidationFailureMessage]]></code>
       <code><![CDATA[prepareRequiredValidationFailureMessage]]></code>
       <code><![CDATA[setValue]]></code>
@@ -19,8 +20,6 @@
       <code><![CDATA[$this->hasValue]]></code>
       <code><![CDATA[$this->hasValue]]></code>
       <code><![CDATA[$this->hasValue]]></code>
-      <code><![CDATA[$this->hasValue]]></code>
-      <code><![CDATA[$this->value]]></code>
       <code><![CDATA[$this->value]]></code>
       <code><![CDATA[$this->value]]></code>
       <code><![CDATA[$this->value]]></code>
@@ -28,6 +27,9 @@
     <MixedAssignment>
       <code><![CDATA[$value]]></code>
     </MixedAssignment>
+    <UndefinedAttributeClass>
+      <code><![CDATA[NoDiscard]]></code>
+    </UndefinedAttributeClass>
   </file>
   <file src="src/BaseInputFilter.php">
     <DeprecatedConstant>

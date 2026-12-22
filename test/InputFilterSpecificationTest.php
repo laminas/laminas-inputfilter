@@ -8,6 +8,7 @@ use Laminas\InputFilter\Factory;
 use Laminas\InputFilter\InputFilterInterface;
 use Laminas\InputFilter\InputFilterValidationResult;
 use Laminas\InputFilter\ValidationResultInterface;
+use LaminasTest\InputFilter\Spec\ArrayInputs;
 use LaminasTest\InputFilter\Spec\BasicCollections;
 use LaminasTest\InputFilter\Spec\BasicFilterAndValidate;
 use LaminasTest\InputFilter\Spec\Expectation;
@@ -28,6 +29,7 @@ final class InputFilterSpecificationTest extends TestCase
         return [
             BasicFilterAndValidate::class,
             BasicCollections::class,
+            ArrayInputs::class,
         ];
     }
 

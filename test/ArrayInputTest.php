@@ -67,7 +67,7 @@ final class ArrayInputTest extends TestCase
         $filterChain    ??= TestHelper::createFilterChain();
         $validatorChain ??= TestHelper::createValidatorChain();
 
-        return new ArrayInput($filterChain, $validatorChain, $name);
+        return new ArrayInput($filterChain, $validatorChain, TestHelper::createValidatorChain(), $name);
     }
 
     /**
@@ -76,7 +76,7 @@ final class ArrayInputTest extends TestCase
      */
     public function testDefaultGetValue(): void
     {
-        self::assertSame([], $this->input->getValue());
+        self::assertNull($this->input->getValue());
     }
 
     public function testArrayInputMarkedRequiredWithoutAFallbackFailsValidationForEmptyArrays(): void

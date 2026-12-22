@@ -53,7 +53,7 @@ class Input implements MutableInputInterface
      * @param non-empty-string|int $name
      * @param InputSpecification $options
      */
-    final public function __construct(
+    public function __construct(
         protected FilterChainInterface $filterChain,
         protected ValidatorChainInterface $validatorChain,
         protected string|int $name,
@@ -313,15 +313,23 @@ class Input implements MutableInputInterface
     #[NoDiscard]
     public function validate(mixed $value, array $context): InputValidationResult
     {
-        $isEmpty = $value === '' || $value === null || $value === [];
-        /** @psalm-var mixed $resolvedValue */
-        $resolvedValue = $isEmpty && $this->hasFallback ? $this->fallbackValue : $value;
         /**
-         * Behaviour Change: The fallback value is filtered where previously it was returned verbatim
+         * Values are filtered before validation, so emptiness is determined from the filtered value. For example, a
+         * whitespace-only string filtered by `StringTrim` is empty.
          *
          * @psalm-var mixed $filteredValue
          */
-        $filteredValue = $this->filterChain->filter($resolvedValue);
+        $filteredValue = $this->filterChain->filter($value);
+        $isEmpty       = $filteredValue === '' || $filteredValue === null || $filteredValue === [];
+
+        if ($isEmpty && $this->hasFallback) {
+            /**
+             * Behaviour Change: The fallback value is filtered where previously it was returned verbatim
+             *
+             * @psalm-var mixed $filteredValue
+             */
+            $filteredValue = $this->filterChain->filter($this->fallbackValue);
+        }
 
         if (
             // We have a valid result when a value is empty, but a fallback is present

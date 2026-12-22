@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace LaminasTest\InputFilter;
 
+use Laminas\Filter\Callback;
 use Laminas\Filter\StringTrim;
 use Laminas\InputFilter\Factory;
 use Laminas\InputFilter\Input;
@@ -13,6 +14,8 @@ use Laminas\Validator\NotEmpty;
 use Laminas\Validator\Regex;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+
+use function array_keys;
 
 /** @psalm-import-type InputSpecification from InputFilterInterface */
 final class InputValidateMethodTest extends TestCase
@@ -244,6 +247,104 @@ final class InputValidateMethodTest extends TestCase
         self::assertTrue($result->valid());
         self::assertSame(' fred ', $result->rawValue());
         self::assertSame('fred', $result->value());
+        self::assertCount(0, $result->getMessages());
+    }
+
+    /** @return array<string, array{0: bool, 1: bool, 2: bool, 3: bool}> */
+    public static function filteredToEmptyProvider(): array
+    {
+        // Same expectations as for values that are empty before filtering
+        return [
+            'Req: T, Allow F, Cont: F' => [true, false, false, false],
+            'Req: T, Allow T, Cont: F' => [true, true, false, true],
+            'Req: T, Allow T, Cont: T' => [true, true, true, false],
+            'Req: F, Allow T, Cont: T' => [false, true, true, false],
+            'Req: F, Allow F, Cont: T' => [false, false, true, false],
+            'Req: F, Allow F, Cont: F' => [false, false, false, true],
+        ];
+    }
+
+    #[DataProvider('filteredToEmptyProvider')]
+    public function testValuesThatAreEmptyAfterFilteringAreTreatedAsEmpty(
+        bool $required,
+        bool $allowEmpty,
+        bool $continueIfEmpty,
+        bool $valid,
+    ): void {
+        $factory = TestHelper::getContainer()->get(Factory::class);
+        $input   = $factory->createInput([
+            'name'              => 'foo',
+            'required'          => $required,
+            'allow_empty'       => $allowEmpty,
+            'continue_if_empty' => $continueIfEmpty,
+            'filters'           => [
+                ['name' => StringTrim::class],
+            ],
+        ]);
+
+        $result = $input->validate('   ', ['foo' => '   ']);
+        self::assertSame($valid, $result->valid());
+        self::assertSame('   ', $result->rawValue());
+        self::assertSame('', $result->value());
+
+        if ($valid) {
+            self::assertCount(0, $result->getMessages());
+            return;
+        }
+
+        self::assertSame(
+            [InputInterface::EMPTY_FAILURE_VALIDATION_KEY],
+            array_keys($result->getMessages()->toArray()),
+        );
+    }
+
+    public function testValuesThatAreNotEmptyAfterFilteringAreValidated(): void
+    {
+        $factory = TestHelper::getContainer()->get(Factory::class);
+        $input   = $factory->createInput([
+            'name'       => 'foo',
+            'required'   => false,
+            'filters'    => [
+                [
+                    'name'    => Callback::class,
+                    'options' => [
+                        'callback' => static fn (mixed $value): mixed => $value === '' ? 'Animal' : $value,
+                    ],
+                ],
+            ],
+            'validators' => [
+                [
+                    'name'    => Regex::class,
+                    'options' => [
+                        'pattern' => '/^[0-9]+$/',
+                    ],
+                ],
+            ],
+        ]);
+
+        $result = $input->validate('', ['foo' => '']);
+        self::assertFalse($result->valid());
+        self::assertSame('', $result->rawValue());
+        self::assertSame('Animal', $result->value());
+        self::assertSame([Regex::NOT_MATCH], array_keys($result->getMessages()->toArray()));
+    }
+
+    public function testFallbackValueIsUsedWhenTheFilteredValueIsEmpty(): void
+    {
+        $factory = TestHelper::getContainer()->get(Factory::class);
+        $input   = $factory->createInput([
+            'name'           => 'foo',
+            'required'       => true,
+            'fallback_value' => ' Marge ',
+            'filters'        => [
+                ['name' => StringTrim::class],
+            ],
+        ]);
+
+        $result = $input->validate('   ', ['foo' => '   ']);
+        self::assertTrue($result->valid());
+        self::assertSame('   ', $result->rawValue());
+        self::assertSame('Marge', $result->value());
         self::assertCount(0, $result->getMessages());
     }
 
